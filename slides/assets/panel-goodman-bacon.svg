@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" font-family="Georgia, 'Times New Roman', serif" fill="currentColor">
+  <!-- vertical adoption guides -->
+  <line x1="300" y1="60" x2="300" y2="205" stroke="currentColor" stroke-width="1" stroke-dasharray="4 4" opacity="0.35"/>
+  <line x1="480" y1="60" x2="480" y2="205" stroke="currentColor" stroke-width="1" stroke-dasharray="4 4" opacity="0.35"/>
+  <text x="300" y="52" font-size="12.5" text-anchor="middle" font-style="italic" opacity="0.7">A adopts</text>
+  <text x="480" y="52" font-size="12.5" text-anchor="middle" font-style="italic" opacity="0.7">B adopts</text>
+
+  <!-- Group A (early) timeline, y=95 -->
+  <text x="12" y="99" font-size="13.5">Group A</text>
+  <text x="12" y="114" font-size="11.5" font-style="italic" opacity="0.65">(early)</text>
+  <line x1="120" y1="95" x2="300" y2="95" stroke="currentColor" stroke-width="2" opacity="0.38"/>
+  <line x1="300" y1="95" x2="680" y2="95" stroke="#0d9488" stroke-width="4.5"/>
+  <circle cx="300" cy="95" r="4.5" fill="#0d9488"/>
+  <text x="208" y="88" font-size="11.5" text-anchor="middle" opacity="0.6">untreated</text>
+  <text x="492" y="88" font-size="11.5" text-anchor="middle" fill="#0d9488">treated</text>
+
+  <!-- Group B (late) timeline, y=170 -->
+  <text x="12" y="174" font-size="13.5">Group B</text>
+  <text x="12" y="189" font-size="11.5" font-style="italic" opacity="0.65">(late)</text>
+  <line x1="120" y1="170" x2="480" y2="170" stroke="currentColor" stroke-width="2" opacity="0.38"/>
+  <line x1="480" y1="170" x2="680" y2="170" stroke="#d97706" stroke-width="4.5"/>
+  <circle cx="480" cy="170" r="4.5" fill="#d97706"/>
+  <text x="298" y="163" font-size="11.5" text-anchor="middle" opacity="0.6">untreated</text>
+  <text x="582" y="163" font-size="11.5" text-anchor="middle" fill="#d97706">treated</text>
+
+  <!-- time axis -->
+  <line x1="120" y1="205" x2="692" y2="205" stroke="currentColor" stroke-width="1.2" opacity="0.6"/>
+  <path d="M 692 205 l -7 -3.5 l 0 7 z" fill="currentColor" opacity="0.6"/>
+  <text x="690" y="223" font-size="12.5" text-anchor="end" font-style="italic" opacity="0.7">time</text>
+
+  <!-- comparison window 1: clean (A treated vs B not-yet-treated) -->
+  <path d="M 300 237 L 300 232 L 480 232 L 480 237" fill="none" stroke="#0d9488" stroke-width="1.4"/>
+  <text x="390" y="253" font-size="13" text-anchor="middle" fill="#0d9488" font-weight="bold">clean 2×2 ✓</text>
+  <text x="390" y="270" font-size="12" text-anchor="middle" opacity="0.8">A treated vs. B <tspan font-style="italic">not-yet</tspan>-treated</text>
+
+  <!-- comparison window 2: forbidden (B treated vs A already-treated) -->
+  <path d="M 480 237 L 480 232 L 680 232 L 680 237" fill="none" stroke="#d97706" stroke-width="1.4"/>
+  <text x="580" y="253" font-size="13" text-anchor="middle" fill="#d97706" font-weight="bold">forbidden 2×2</text>
+  <text x="580" y="270" font-size="12" text-anchor="middle" opacity="0.8">B vs. A <tspan font-style="italic">already</tspan>-treated</text>
+  <text x="580" y="286" font-size="11" text-anchor="middle" fill="#d97706" opacity="0.9">→ negative weight if effects grow</text>
+</svg>

@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Henrique Veras">
+
+<title>Panel Data: Fixed Effects, Random Effects, and the Hausman Test – Econometrics I</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../slides/notas/01-map.html" rel="next">
+<link href="../notas/12-nonlinear.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c6313bc080ce768837e415cb9c2ec490.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-8d695445161a98bc055f58d1fd7d7c9d.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c6313bc080ce768837e415cb9c2ec490.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-f68b32b8dce36fd9d7eb2d7e03ef7ffc.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-cad400c46c93dce54b79ec7577b89e54.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-f68b32b8dce36fd9d7eb2d7e03ef7ffc.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<!--
+  MathJax configuration for Econometrics I.
+
+  Two jobs:
+   (1) load the [tex]/html package so \class{} works, which is what lets
+       \eqt{key}{body} tag a sub-expression for the annotated-equation widget;
+   (2) define the course-wide macro set, so notation is declared once here
+       instead of being re-typed in every lecture.
+
+  This block is injected into <head> via `include-in-header`, so it runs before
+  MathJax itself is loaded and the configuration is picked up.
+
+  Shared by the website AND the Reveal.js decks, so the macro set is declared
+  once. The decks reach MathJax 3 by overriding Quarto's `$mathjaxurl$` (see
+  _quarto-slides.yml); Quarto's bundled Reveal math plugin is written for
+  MathJax 2 and is neutralised by the Hub shim below.
+-->
+<script>
+window.MathJax = {
+  loader: { load: ['[tex]/html', '[tex]/ams', '[tex]/boldsymbol'] },
+  tex: {
+    packages: { '[+]': ['html', 'ams', 'boldsymbol'] },
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true,
+    tags: 'ams',
+    macros: {
+      // --- annotated-equation term tag -------------------------------------
+      eqt: ['\\class{eqt eqt-#1}{#2}', 2],
+
+      // --- estimators and operators ----------------------------------------
+      plim:  ['\\operatorname*{plim}', 0],
+      argmin:['\\operatorname*{arg\\,min}', 0],
+      argmax:['\\operatorname*{arg\\,max}', 0],
+      tr:    ['\\operatorname{tr}', 0],
+      rank:  ['\\operatorname{rank}', 0],
+      diag:  ['\\operatorname{diag}', 0],
+      vect:  ['\\operatorname{vec}', 0],
+
+      // --- probability ------------------------------------------------------
+      E:     ['\\mathbb{E}', 0],
+      Var:   ['\\operatorname{Var}', 0],
+      Cov:   ['\\operatorname{Cov}', 0],
+      Prob:  ['\\mathbb{P}', 0],
+      indep: ['\\perp\\!\\!\\!\\perp', 0],
+      pto:   ['\\xrightarrow{\\;p\\;}', 0],
+      dto:   ['\\xrightarrow{\\;d\\;}', 0],
+      asto:  ['\\xrightarrow{\\;a.s.\\;}', 0],
+      Normal:['\\mathcal{N}', 0],
+
+      // --- vectors and matrices (bold upright) ------------------------------
+      mat:   ['\\mathbf{#1}', 1],
+      vecb:  ['\\mathbf{#1}', 1],
+      bbeta: ['\\boldsymbol{\\beta}', 0],
+      beps:  ['\\boldsymbol{\\varepsilon}', 0],
+      btheta:['\\boldsymbol{\\theta}', 0],
+      bX:    ['\\mathbf{X}', 0],
+      bY:    ['\\mathbf{y}', 0],
+      bZ:    ['\\mathbf{Z}', 0],
+      bb:    ['\\mathbf{b}', 0],
+      be:    ['\\mathbf{e}', 0],
+      bP:    ['\\mathbf{P}', 0],
+      bM:    ['\\mathbf{M}', 0],
+      bI:    ['\\mathbf{I}', 0],
+      bQ:    ['\\mathbf{Q}', 0],
+      bA:    ['\\mathbf{A}', 0],
+      bD:    ['\\mathbf{D}', 0],
+      bOmega:['\\boldsymbol{\\Omega}', 0],
+      bV:    ['\\mathbf{V}', 0],
+      bGamma:['\\boldsymbol{\\Gamma}', 0],
+      bG:    ['\\mathbf{G}', 0],
+      bW:    ['\\mathbf{W}', 0],
+      bS:    ['\\mathbf{S}', 0],
+      bH:    ['\\mathbf{H}', 0],
+      Asyvar:['\\operatorname{Asy.Var}', 0],
+      bzero: ['\\mathbf{0}', 0]
+    }
+  },
+  options: {
+    enableMenu: true,
+    menuOptions: { settings: { zoom: 'DoubleClick' } }
+  },
+  svg: { displayAlign: 'center', displayIndent: '0', fontCache: 'global' },
+  startup: {
+    ready: function () {
+      // NOTE: Quarto's revealjs template always registers Reveal's MathJax **2**
+      // plugin. Pointed at v3 it loads the library correctly and then throws
+      // once on `MathJax.Hub.Config`, because v3 has no Hub. The error is
+      // cosmetic -- Reveal has already initialised and MathJax 3 typesets on
+      // its own. A Hub shim does not help: the plugin's callback runs before
+      // this hook, so there is nothing to shim yet.
+      MathJax.startup.defaultReady();
+      MathJax.startup.promise.then(function () {
+        // Signal the annotated-equation script that \eqt terms are in the DOM.
+        document.dispatchEvent(new CustomEvent('econ:mathjax-done'));
+        // Reveal sizes slides before the maths exists, so re-measure once it
+        // does. No-op on the website, where Reveal is undefined.
+        if (typeof Reveal !== 'undefined' && Reveal.layout) { Reveal.layout(); }
+      });
+    }
+  }
+};
+
+</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../assets/components.css">
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">Econometrics I</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="../index.html" aria-current="page"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../ementa/ementa-2026.html"> 
+<span class="menu-text">Syllabus</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../notas/13-panel.html">V — Panel Data</a></li><li class="breadcrumb-item"><a href="../notas/13-panel.html">13 · Panel Data: Fixed Effects, Random Effects, Hausman</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Course Map</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../listas/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercises</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">I — Foundations</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notas/01-map.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1 · Econometrics, the DGP, and the Map</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notas/02-projection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2 · Conditional Expectation and Projection</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">II — Linear Estimation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notas/03-algebra.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">3 · Algebra and Geometry of Least Squares</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notas/04-finite-sample.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4 · Finite-Sample Properties and Gauss-Markov</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notas/05-large-sample.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">5 · Large Sample Theory</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notas/06-inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6 · Inference: Tests, Intervals, and Wald</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notas/07-gls.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">7 · GLS and Clustered Dependence</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notas/08-bootstrap.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">8 · Bootstrap and Monte Carlo</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">III — Endogeneity, IV, GMM</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notas/09-iv.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">9 · Endogeneity and Instrumental Variables</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notas/10-weak-iv.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">10 · Weak Instruments and Specification Tests</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notas/11-gmm.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">11 · Moment Conditions and GMM</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">IV — Nonlinear Estimation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notas/12-nonlinear.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">12 · Maximum Likelihood and Binary Choice</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">V — Panel Data</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notas/13-panel.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">13 · Panel Data: Fixed Effects, Random Effects, Hausman</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Slides</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../slides/notas/01-map.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1 · Econometrics, the DGP, and the Map</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../slides/notas/02-projection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2 · Conditional Expectation and Projection</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../slides/notas/03-algebra.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">3 · Algebra and Geometry of Least Squares</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../slides/notas/04-finite-sample.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4 · Finite-Sample Properties and Gauss-Markov</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../slides/notas/05-large-sample.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">5 · Large Sample Theory</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../slides/notas/06-inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6 · Inference: Tests, Intervals, and Wald</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../slides/notas/07-gls.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">7 · GLS and Clustered Dependence</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../slides/notas/08-bootstrap.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">8 · Bootstrap and Monte Carlo</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../slides/notas/09-iv.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">9 · Endogeneity and Instrumental Variables</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../slides/notas/10-weak-iv.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">10 · Weak Instruments and Specification Tests</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../slides/notas/11-gmm.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">11 · Moment Conditions and GMM</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../slides/notas/12-nonlinear.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">12 · Maximum Likelihood and Binary Choice</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../slides/notas/13-panel.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">13 · Panel Data: Fixed Effects, Random Effects, Hausman</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true">
+ <span class="menu-text">Reference</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notas/00-components.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Component Reference</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#where-this-lecture-sits" id="toc-where-this-lecture-sits" class="nav-link active" data-scroll-target="#where-this-lecture-sits">Where this lecture sits</a></li>
+  <li><a href="#part-i-the-panel-model" id="toc-part-i-the-panel-model" class="nav-link" data-scroll-target="#part-i-the-panel-model"><span class="header-section-number">1</span> Part I · The panel model</a>
+  <ul class="collapse">
+  <li><a href="#units-observed-over-time" id="toc-units-observed-over-time" class="nav-link" data-scroll-target="#units-observed-over-time">Units observed over time</a></li>
+  <li><a href="#pooled-ols-the-benchmark-and-its-two-failures" id="toc-pooled-ols-the-benchmark-and-its-two-failures" class="nav-link" data-scroll-target="#pooled-ols-the-benchmark-and-its-two-failures">Pooled OLS: the benchmark and its two failures</a></li>
+  <li><a href="#cluster-robust-inference-for-the-pooled-model" id="toc-cluster-robust-inference-for-the-pooled-model" class="nav-link" data-scroll-target="#cluster-robust-inference-for-the-pooled-model">Cluster-robust inference for the pooled model</a></li>
+  </ul></li>
+  <li><a href="#part-ii-three-ways-to-use-the-variation" id="toc-part-ii-three-ways-to-use-the-variation" class="nav-link" data-scroll-target="#part-ii-three-ways-to-use-the-variation"><span class="header-section-number">2</span> Part II · Three ways to use the variation</a>
+  <ul class="collapse">
+  <li><a href="#the-between-group-means-estimator" id="toc-the-between-group-means-estimator" class="nav-link" data-scroll-target="#the-between-group-means-estimator">The between (group-means) estimator</a></li>
+  <li><a href="#first-differences" id="toc-first-differences" class="nav-link" data-scroll-target="#first-differences">First differences</a></li>
+  <li><a href="#the-within-estimator" id="toc-the-within-estimator" class="nav-link" data-scroll-target="#the-within-estimator">The within estimator</a></li>
+  <li><a href="#within-between-total-one-decomposition" id="toc-within-between-total-one-decomposition" class="nav-link" data-scroll-target="#within-between-total-one-decomposition">Within, between, total: one decomposition</a></li>
+  </ul></li>
+  <li><a href="#part-iii-fixed-effects" id="toc-part-iii-fixed-effects" class="nav-link" data-scroll-target="#part-iii-fixed-effects"><span class="header-section-number">3</span> Part III · Fixed effects</a>
+  <ul class="collapse">
+  <li><a href="#fixed-effects-the-default-and-its-one-assumption" id="toc-fixed-effects-the-default-and-its-one-assumption" class="nav-link" data-scroll-target="#fixed-effects-the-default-and-its-one-assumption">Fixed effects: the default, and its one assumption</a></li>
+  <li><a href="#within-equiv-lsdv-via-fwl" id="toc-within-equiv-lsdv-via-fwl" class="nav-link" data-scroll-target="#within-equiv-lsdv-via-fwl">Within <span class="math inline">\(\equiv\)</span> LSDV, via FWL</a></li>
+  <li><a href="#lsdv-and-within-the-payoff" id="toc-lsdv-and-within-the-payoff" class="nav-link" data-scroll-target="#lsdv-and-within-the-payoff">LSDV and within: the payoff</a></li>
+  <li><a href="#two-way-fixed-effects-adding-time" id="toc-two-way-fixed-effects-adding-time" class="nav-link" data-scroll-target="#two-way-fixed-effects-adding-time">Two-way fixed effects: adding time</a></li>
+  <li><a href="#fixed-effects-or-first-differences" id="toc-fixed-effects-or-first-differences" class="nav-link" data-scroll-target="#fixed-effects-or-first-differences">Fixed effects or first differences?</a></li>
+  </ul></li>
+  <li><a href="#part-iv-random-effects" id="toc-part-iv-random-effects" class="nav-link" data-scroll-target="#part-iv-random-effects"><span class="header-section-number">4</span> Part IV · Random effects</a>
+  <ul class="collapse">
+  <li><a href="#the-error-components-model" id="toc-the-error-components-model" class="nav-link" data-scroll-target="#the-error-components-model">The error-components model</a></li>
+  <li><a href="#random-effects-as-gls-quasi-demeaning" id="toc-random-effects-as-gls-quasi-demeaning" class="nav-link" data-scroll-target="#random-effects-as-gls-quasi-demeaning">Random effects as GLS: quasi-demeaning</a></li>
+  <li><a href="#feasible-gls-estimating-the-variance-components" id="toc-feasible-gls-estimating-the-variance-components" class="nav-link" data-scroll-target="#feasible-gls-estimating-the-variance-components">Feasible GLS: estimating the variance components</a></li>
+  </ul></li>
+  <li><a href="#part-v-choosing-between-them-the-hausman-test" id="toc-part-v-choosing-between-them-the-hausman-test" class="nav-link" data-scroll-target="#part-v-choosing-between-them-the-hausman-test"><span class="header-section-number">5</span> Part V · Choosing between them: the Hausman test</a>
+  <ul class="collapse">
+  <li><a href="#fe-or-re-consistency-vs.-efficiency" id="toc-fe-or-re-consistency-vs.-efficiency" class="nav-link" data-scroll-target="#fe-or-re-consistency-vs.-efficiency">FE or RE? Consistency vs.&nbsp;efficiency</a></li>
+  <li><a href="#the-hausman-statistic" id="toc-the-hausman-statistic" class="nav-link" data-scroll-target="#the-hausman-statistic">The Hausman statistic</a></li>
+  </ul></li>
+  <li><a href="#part-vi-fixed-effects-in-practice" id="toc-part-vi-fixed-effects-in-practice" class="nav-link" data-scroll-target="#part-vi-fixed-effects-in-practice"><span class="header-section-number">6</span> Part VI · Fixed effects in practice</a>
+  <ul class="collapse">
+  <li><a href="#matched-designs-twin-fixed-effects" id="toc-matched-designs-twin-fixed-effects" class="nav-link" data-scroll-target="#matched-designs-twin-fixed-effects">Matched designs: twin fixed effects</a></li>
+  <li><a href="#what-fixed-effects-do-not-solve" id="toc-what-fixed-effects-do-not-solve" class="nav-link" data-scroll-target="#what-fixed-effects-do-not-solve">What fixed effects do <em>not</em> solve</a></li>
+  </ul></li>
+  <li><a href="#part-vii-difference-in-differences" id="toc-part-vii-difference-in-differences" class="nav-link" data-scroll-target="#part-vii-difference-in-differences"><span class="header-section-number">7</span> Part VII · Difference-in-differences</a>
+  <ul class="collapse">
+  <li><a href="#two-groups-two-periods" id="toc-two-groups-two-periods" class="nav-link" data-scroll-target="#two-groups-two-periods">Two groups, two periods</a></li>
+  <li><a href="#parallel-trends-the-identifying-assumption" id="toc-parallel-trends-the-identifying-assumption" class="nav-link" data-scroll-target="#parallel-trends-the-identifying-assumption">Parallel trends: the identifying assumption</a></li>
+  <li><a href="#checking-pre-trends-the-event-study" id="toc-checking-pre-trends-the-event-study" class="nav-link" data-scroll-target="#checking-pre-trends-the-event-study">Checking pre-trends: the event study</a></li>
+  <li><a href="#a-clean-application-duflo-2001" id="toc-a-clean-application-duflo-2001" class="nav-link" data-scroll-target="#a-clean-application-duflo-2001">A clean application: Duflo (2001)</a></li>
+  <li><a href="#duflo-falsification-and-dynamics" id="toc-duflo-falsification-and-dynamics" class="nav-link" data-scroll-target="#duflo-falsification-and-dynamics">Duflo: falsification and dynamics</a></li>
+  <li><a href="#threats-extensions-and-the-frontier" id="toc-threats-extensions-and-the-frontier" class="nav-link" data-scroll-target="#threats-extensions-and-the-frontier">Threats, extensions, and the frontier</a></li>
+  </ul></li>
+  <li><a href="#part-viii-modern-difference-in-differences" id="toc-part-viii-modern-difference-in-differences" class="nav-link" data-scroll-target="#part-viii-modern-difference-in-differences"><span class="header-section-number">8</span> Part VIII · Modern difference-in-differences</a>
+  <ul class="collapse">
+  <li><a href="#when-adoption-is-staggered" id="toc-when-adoption-is-staggered" class="nav-link" data-scroll-target="#when-adoption-is-staggered">When adoption is staggered</a></li>
+  <li><a href="#what-twfe-estimates-goodmanbacon" id="toc-what-twfe-estimates-goodmanbacon" class="nav-link" data-scroll-target="#what-twfe-estimates-goodmanbacon">What TWFE estimates: Goodman–Bacon</a></li>
+  <li><a href="#the-modern-event-study" id="toc-the-modern-event-study" class="nav-link" data-scroll-target="#the-modern-event-study">The modern event study</a></li>
+  <li><a href="#the-heterogeneity-robust-toolkit" id="toc-the-heterogeneity-robust-toolkit" class="nav-link" data-scroll-target="#the-heterogeneity-robust-toolkit">The heterogeneity-robust toolkit</a></li>
+  </ul></li>
+  <li><a href="#part-ix-synthesis" id="toc-part-ix-synthesis" class="nav-link" data-scroll-target="#part-ix-synthesis"><span class="header-section-number">9</span> Part IX · Synthesis</a>
+  <ul class="collapse">
+  <li><a href="#what-to-take-away" id="toc-what-to-take-away" class="nav-link" data-scroll-target="#what-to-take-away">What to take away</a></li>
+  </ul></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references"><span class="header-section-number">10</span> References</a>
+  <ul class="collapse">
+  <li><a href="#references-1" id="toc-references-1" class="nav-link" data-scroll-target="#references-1">References</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../notas/13-panel.html">V — Panel Data</a></li><li class="breadcrumb-item"><a href="../notas/13-panel.html">13 · Panel Data: Fixed Effects, Random Effects, Hausman</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Panel Data: Fixed Effects, Random Effects, and the Hausman Test</h1>
+<p class="subtitle lead">Lectures 13–15</p>
+</div>
+
+
+<div class="quarto-title-meta-author">
+  <div class="quarto-title-meta-heading">Author</div>
+  <div class="quarto-title-meta-heading">Affiliation</div>
+  
+    <div class="quarto-title-meta-contents">
+    <p class="author">Henrique Veras </p>
+  </div>
+  <div class="quarto-title-meta-contents">
+        <p class="affiliation">
+            PIMES/UFPE
+          </p>
+      </div>
+  </div>
+
+<div class="quarto-title-meta">
+
+      
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="where-this-lecture-sits" class="level3 smaller">
+<h3 class="smaller anchored" data-anchor-id="where-this-lecture-sits">Where this lecture sits</h3>
+<p></p><div class="econ-stage" role="note" aria-label="Position in the course architecture"><div class="econ-stage-row"><span class="econ-stage-item econ-stage-dgp">DGP</span><span class="econ-stage-arrow" aria-hidden="true">→</span><span class="econ-stage-item econ-stage-identification is-active">Identification</span><span class="econ-stage-arrow" aria-hidden="true">→</span><span class="econ-stage-item econ-stage-estimation is-active">Estimation</span><span class="econ-stage-arrow" aria-hidden="true">→</span><span class="econ-stage-item econ-stage-asymptotics">Asymptotics</span><span class="econ-stage-arrow" aria-hidden="true">→</span><span class="econ-stage-item econ-stage-inference">Inference</span></div><div class="econ-stage-band"><span class="econ-stage-comp">Computation</span></div></div><p></p>
+<p>We now observe the <strong>same unit repeatedly</strong> — <span class="math inline">\(n\)</span> units, each over <span class="math inline">\(T\)</span> periods. That extra structure is a gift and a trap. The gift: a unit carries its own unobserved, time-invariant traits — ability, management quality, soil fertility — collected in a single term <span class="math inline">\(\alpha_i\)</span>, and repeated observation lets us <strong>sweep it out</strong>. The trap: if <span class="math inline">\(\alpha_i\)</span> is correlated with the regressors (it usually is — it is <strong>omitted-variable bias</strong> from Lecture 9, now with a name), pooled OLS is <strong>inconsistent</strong>. The whole block turns on one question — <em>is <span class="math inline">\(\alpha_i\)</span> correlated with <span class="math inline">\(\mathbf x_{it}\)</span>?</em> If <strong>yes</strong>, use <strong>fixed effects</strong> (the within transformation, which kills <span class="math inline">\(\alpha_i\)</span> with no assumption about it). If <strong>no</strong>, <strong>random effects</strong> is a <strong>GLS</strong> estimator that is more efficient and keeps time-invariant regressors. The <strong>Hausman test</strong> decides. We then put fixed effects to work — twin studies, and the honest limits of the design — and close with the cleanest application of all: <strong>difference-in-differences</strong>.</p>
+<div class="econ-box econ-box-dgp" role="note"><div class="econ-box-head"><span class="econ-box-icon" aria-hidden="true">◆</span><span class="econ-box-label">What is the DGP?</span><span class="econ-box-sep">—</span><span class="econ-box-title">What is the DGP, here?</span></div><div class="econ-box-body">
+<p><span class="math inline">\(y_{it}=\mathbf x_{it}'\bbeta+\alpha_i+\varepsilon_{it}\)</span>, with <span class="math inline">\(\varepsilon_{it}\)</span> the usual idiosyncratic shock and <span class="math inline">\(\alpha_i\)</span> a <strong>time-invariant</strong> unit effect. Everything hinges on <span class="math inline">\(\Cov(\alpha_i,\mathbf x_{it})\)</span>: zero → random effects; nonzero → fixed effects.</p>
+</div></div>
+</section>
+<section id="part-i-the-panel-model" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> Part I · The panel model</h1>
+<section id="units-observed-over-time" class="level3 smaller">
+<h3 class="smaller anchored" data-anchor-id="units-observed-over-time">Units observed over time</h3>
+<p>A panel follows <span class="math inline">\(n\)</span> units across <span class="math inline">\(T\)</span> periods. The payoff is a term for everything about a unit that <strong>does not change over time</strong> — <span class="math inline">\(\alpha_i\)</span> — that a single cross-section could never separate from the error.</p>
+</section>
+<section id="pooled-ols-the-benchmark-and-its-two-failures" class="level3 smaller">
+<h3 class="smaller anchored" data-anchor-id="pooled-ols-the-benchmark-and-its-two-failures">Pooled OLS: the benchmark and its two failures</h3>
+<p>Stack all <span class="math inline">\(\sum_i T_i\)</span> observations and run OLS, ignoring the panel structure. Fold <span class="math inline">\(\alpha_i\)</span> into a composite error <span class="math inline">\(w_{it}=\alpha_i+\varepsilon_{it}\)</span>: <span class="math display">\[y_{it}=\mathbf x_{it}'\bbeta+\underbrace{\alpha_i+\varepsilon_{it}}_{w_{it}}.\]</span> If the classical assumptions held for <span class="math inline">\(w_{it}\)</span>, pooled OLS would be efficient and we would be done. They usually do not — in <strong>two</strong> distinct ways.</p>
+</section>
+<section id="cluster-robust-inference-for-the-pooled-model" class="level3 smaller">
+<h3 class="smaller anchored" data-anchor-id="cluster-robust-inference-for-the-pooled-model">Cluster-robust inference for the pooled model</h3>
+<p>Take Failure 2 first. Stack unit <span class="math inline">\(i\)</span>’s <span class="math inline">\(T_i\)</span> rows as <span class="math inline">\(\mathbf y_i=\mathbf X_i\bbeta+\mathbf w_i\)</span>, with <span class="math inline">\(\Var[\mathbf w_i\mid\mathbf X_i]=\boldsymbol\Omega_i\)</span> — unknown, but <strong>block-diagonal across units</strong> (independence across <span class="math inline">\(i\)</span>, arbitrary correlation within). The sandwich then sums over units: <span class="math display">\[\widehat{\Var}(\mathbf b)=\Big(\textstyle\sum_i\mathbf X_i'\mathbf X_i\Big)^{-1}\Big(\sum_i\mathbf X_i'\hat{\mathbf w}_i\hat{\mathbf w}_i'\mathbf X_i\Big)\Big(\sum_i\mathbf X_i'\mathbf X_i\Big)^{-1}.\]</span></p>
+<div class="econ-box econ-box-toolbox" role="note"><div class="econ-box-head"><span class="econ-box-icon" aria-hidden="true">🧰</span><span class="econ-box-label">Researcher's Toolbox</span><span class="econ-box-sep">—</span><span class="econ-box-title">Which level do you cluster on?</span></div><div class="econ-box-body">
+<p>Cluster at the <strong>coarsest grouping</strong> where errors may correlate: a genuine hierarchy (students in schools over time) moves the cluster up to the <strong>school</strong>, whose block absorbs both over-time <em>and</em> across-student dependence. Clustering too fine understates the SE; with few clusters, use the <strong>wild cluster bootstrap</strong>.</p>
+</div></div>
+</section>
+</section>
+<section id="part-ii-three-ways-to-use-the-variation" class="level1" data-number="2">
+<h1 data-number="2"><span class="header-section-number">2</span> Part II · Three ways to use the variation</h1>
+<section id="the-between-group-means-estimator" class="level3 smaller">
+<h3 class="smaller anchored" data-anchor-id="the-between-group-means-estimator">The between (group-means) estimator</h3>
+<p>Collapse each unit to its time-average and regress the means on the means: <span class="math display">\[\bar y_i=\bar{\mathbf x}_i'\bbeta+\bar w_i,\qquad \bar w_i=\alpha_i+\bar\varepsilon_i.\]</span> This uses <strong>only the between-unit (cross-sectional) variation</strong>.</p>
+</section>
+<section id="first-differences" class="level3 smaller">
+<h3 class="smaller anchored" data-anchor-id="first-differences">First differences</h3>
+<p>A second way to kill <span class="math inline">\(\alpha_i\)</span>: difference adjacent periods. Since <span class="math inline">\(\alpha_i\)</span> is constant, it drops: <span class="math display">\[y_{it}-y_{i,t-1}=(\mathbf x_{it}-\mathbf x_{i,t-1})'\bbeta+(\varepsilon_{it}-\varepsilon_{i,t-1})
+\quad\Longrightarrow\quad \Delta y_{it}=\Delta\mathbf x_{it}'\bbeta+\Delta\varepsilon_{it}.\]</span></p>
+</section>
+<section id="the-within-estimator" class="level3 smaller">
+<h3 class="smaller anchored" data-anchor-id="the-within-estimator">The within estimator</h3>
+<p>The third option — and the one that makes panels powerful. Subtract each unit’s <strong>time-average</strong> (the <strong>within</strong>, or demeaning, transformation). Since <span class="math inline">\(\alpha_i\)</span> is constant over <span class="math inline">\(t\)</span>, it cancels — with <strong>no assumption</strong> about it: <span class="math display">\[\underbrace{y_{it}-\bar y_i}_{\ddot y_{it}}=(\mathbf x_{it}-\bar{\mathbf x}_i)'\bbeta+(\varepsilon_{it}-\bar\varepsilon_i)
+\quad\Longrightarrow\quad \hat\bbeta_{\text{within}}=(\ddot{\mathbf X}'\ddot{\mathbf X})^{-1}\ddot{\mathbf X}'\ddot{\mathbf y}.\]</span></p>
+</section>
+<section id="within-between-total-one-decomposition" class="level3 smaller">
+<h3 class="smaller anchored" data-anchor-id="within-between-total-one-decomposition">Within, between, total: one decomposition</h3>
+<p>The three estimators are tied together by an identity on the sums of squares. With overall means <span class="math inline">\(\bar{\bar{\mathbf x}}\)</span>, <span class="math display">\[\mathbf S_{xx}^{\text{total}}=\mathbf S_{xx}^{\text{between}}+\mathbf S_{xx}^{\text{within}},
+\qquad \mathbf S_{xy}^{\text{total}}=\mathbf S_{xy}^{\text{between}}+\mathbf S_{xy}^{\text{within}}.\]</span> Hence pooled OLS is a <strong>matrix-weighted average</strong> of the between and within estimators: <span class="math display">\[\mathbf b^{\text{total}}=\mathbf F^{\text{within}}\mathbf b^{\text{within}}+\mathbf F^{\text{between}}\mathbf b^{\text{between}},\qquad \mathbf F^{\text{within}}=\mathbf I-\mathbf F^{\text{between}}.\]</span></p>
+</section>
+</section>
+<section id="part-iii-fixed-effects" class="level1" data-number="3">
+<h1 data-number="3"><span class="header-section-number">3</span> Part III · Fixed effects</h1>
+<section id="fixed-effects-the-default-and-its-one-assumption" class="level3 smaller">
+<h3 class="smaller anchored" data-anchor-id="fixed-effects-the-default-and-its-one-assumption">Fixed effects: the default, and its one assumption</h3>
+<p>The within estimator of Part II <strong>is</strong> the fixed-effects estimator — <span class="math inline">\(\hat\bbeta_{FE}=\hat\bbeta_{\text{within}}\)</span>. Its robustness (killing <span class="math inline">\(\alpha_i\)</span> with <strong>no</strong> restriction on <span class="math inline">\(\Cov(\alpha_i,\mathbf x_{it})\)</span>) is why it is the default when correlated heterogeneity is a worry. It is not assumption-free, though.</p>
+</section>
+<section id="within-equiv-lsdv-via-fwl" class="level3 smaller">
+<h3 class="smaller anchored" data-anchor-id="within-equiv-lsdv-via-fwl">Within <span class="math inline">\(\equiv\)</span> LSDV, via FWL</h3>
+<p>Where does the heterogeneity live? In a <strong>unit-specific intercept</strong> — each unit sits at its own level <span class="math inline">\(\alpha_i\)</span>. Nothing ties the <span class="math inline">\(\alpha_i\)</span> across units, so the honest move is to treat <strong>each as a free parameter</strong> to estimate. A <strong>dummy for every unit</strong> does exactly that: in the <strong>least-squares dummy-variable (LSDV)</strong> model the <span class="math inline">\(i\)</span>-th column of <span class="math inline">\(\mathbf D\)</span> switches on for unit <span class="math inline">\(i\)</span>, so its coefficient <span class="math inline">\(\alpha_i\)</span> <em>is</em> that unit’s own intercept — <span class="math display">\[\mathbf y=\mathbf D\boldsymbol\alpha+\mathbf X\bbeta+\boldsymbol\varepsilon
+\qquad(n\text{ intercepts}+K\text{ slopes}).\]</span> With <span class="math inline">\(n\)</span> in the thousands <span class="math inline">\(\mathbf D\)</span> is enormous — but we only want <span class="math inline">\(\bbeta\)</span>, and <strong>FWL</strong> (Lecture 3) says to <em>partial the dummies out first</em>. Partialling them out — applying <span class="math inline">\(\mathbf M_{\mathbf D}=\mathbf I-\mathbf D(\mathbf D'\mathbf D)^{-1}\mathbf D'\)</span> — <strong>is exactly subtracting each unit’s mean</strong>, i.e.&nbsp;demeaning: <span class="math display">\[\hat\bbeta_{LSDV}=(\mathbf X'\mathbf M_{\mathbf D}\mathbf X)^{-1}\mathbf X'\mathbf M_{\mathbf D}\mathbf y
+=(\ddot{\mathbf X}'\ddot{\mathbf X})^{-1}\ddot{\mathbf X}'\ddot{\mathbf y}=\hat\bbeta_{\text{within}}.\]</span></p>
+</section>
+<section id="lsdv-and-within-the-payoff" class="level3 smaller">
+<h3 class="smaller anchored" data-anchor-id="lsdv-and-within-the-payoff">LSDV and within: the payoff</h3>
+<p>One estimator, two readings — and the equivalence buys us two concrete things.</p>
+<div class="econ-box econ-box-toolbox" role="note"><div class="econ-box-head"><span class="econ-box-icon" aria-hidden="true">🧰</span><span class="econ-box-label">Researcher's Toolbox</span><span class="econ-box-sep">—</span><span class="econ-box-title">Under the hood</span></div><div class="econ-box-body">
+<p>Why <code>feols</code> / <code>reghdfe</code> absorb <strong>millions</strong> of fixed effects without inverting a huge matrix: they never form <span class="math inline">\(\mathbf D\)</span> — they just <strong>demean</strong> (iteratively alternating over units and periods for two-way effects). FWL turned an impossible inversion into a subtraction.</p>
+</div></div>
+<div class="econ-box econ-box-toolbox" role="note"><div class="econ-box-head"><span class="econ-box-icon" aria-hidden="true">🧰</span><span class="econ-box-label">Researcher's Toolbox</span><span class="econ-box-sep">—</span><span class="econ-box-title">A degrees-of-freedom trap</span></div><div class="econ-box-body">
+<p>Demeaning <strong>spends <span class="math inline">\(n\)</span> degrees of freedom</strong> — one unit-mean each — so the honest residual count is <span class="math inline">\(nT-n-K\)</span>, not <span class="math inline">\(nT-K\)</span>. The <span class="math inline">\(n\)</span> intercepts you “never estimated” reappear <em>exactly here</em>: software that demeans must add back the <span class="math inline">\(-n\)</span>, or the SE comes out too small.</p>
+</div></div>
+</section>
+<section id="two-way-fixed-effects-adding-time" class="level3 smaller">
+<h3 class="smaller anchored" data-anchor-id="two-way-fixed-effects-adding-time">Two-way fixed effects: adding time</h3>
+<p>Units are not the only source of common, unobserved shocks — a recession, a nationwide reform, a price spike hits <strong>everyone in period <span class="math inline">\(t\)</span></strong>. Add a <strong>time</strong> effect <span class="math inline">\(\gamma_t\)</span>: <span class="math display">\[y_{it}=\mathbf x_{it}'\bbeta+\alpha_i+\gamma_t+\varepsilon_{it}.\]</span></p>
+</section>
+<section id="fixed-effects-or-first-differences" class="level3 smaller">
+<h3 class="smaller anchored" data-anchor-id="fixed-effects-or-first-differences">Fixed effects or first differences?</h3>
+<p>Both kill <span class="math inline">\(\alpha_i\)</span> and use only within variation, and at <span class="math inline">\(T=2\)</span> they coincide. For <span class="math inline">\(T&gt;2\)</span> they differ, and the choice is about the <strong>error structure</strong>.</p>
+</section>
+</section>
+<section id="part-iv-random-effects" class="level1" data-number="4">
+<h1 data-number="4"><span class="header-section-number">4</span> Part IV · Random effects</h1>
+<section id="the-error-components-model" class="level3 smaller">
+<h3 class="smaller anchored" data-anchor-id="the-error-components-model">The error-components model</h3>
+<p>Now assume <span class="math inline">\(\alpha_i\)</span> (write it <span class="math inline">\(u_i\)</span>) is <strong>uncorrelated</strong> with <span class="math inline">\(\mathbf x_{it}\)</span>: <span class="math inline">\(\E[u_i\mid\mathbf X_i]=0\)</span>. Throwing away the between variation (as FE does) is then wasteful. Keep it, and treat the composite error <span class="math inline">\(\eta_{it}=u_i+\varepsilon_{it}\)</span> as having an <strong>equicorrelated</strong> structure within each unit: <span class="math display">\[\boldsymbol\Sigma=\E[\boldsymbol\eta_i\boldsymbol\eta_i']=\sigma_\varepsilon^2\mathbf I_T+\sigma_u^2\,\mathbf i_T\mathbf i_T',
+\qquad \boldsymbol\Omega=\mathbf I_n\otimes\boldsymbol\Sigma.\]</span></p>
+</section>
+<section id="random-effects-as-gls-quasi-demeaning" class="level3 smaller">
+<h3 class="smaller anchored" data-anchor-id="random-effects-as-gls-quasi-demeaning">Random effects as GLS: quasi-demeaning</h3>
+<p>GLS is OLS on <span class="math inline">\(\boldsymbol\Sigma^{-1/2}\)</span>-transformed data, and here the transform is a <strong>partial</strong> demeaning — subtract only a <strong>fraction</strong> <span class="math inline">\(\theta\)</span> of the unit mean: <span class="math display">\[y_{it}-\theta\,\bar y_i=(\mathbf x_{it}-\theta\,\bar{\mathbf x}_i)'\bbeta+(\cdots),
+\qquad \theta=1-\frac{\sigma_\varepsilon}{\sqrt{\sigma_\varepsilon^2+T\sigma_u^2}}.\]</span></p>
+</section>
+<section id="feasible-gls-estimating-the-variance-components" class="level3 smaller">
+<h3 class="smaller anchored" data-anchor-id="feasible-gls-estimating-the-variance-components">Feasible GLS: estimating the variance components</h3>
+<p><span class="math inline">\(\theta\)</span> depends on the unknown <span class="math inline">\(\sigma_\varepsilon^2,\sigma_u^2\)</span>, so we estimate them first, then run GLS with <span class="math inline">\(\hat\theta\)</span> — a <strong>feasible GLS</strong> two-step.</p>
+</section>
+</section>
+<section id="part-v-choosing-between-them-the-hausman-test" class="level1" data-number="5">
+<h1 data-number="5"><span class="header-section-number">5</span> Part V · Choosing between them: the Hausman test</h1>
+<section id="fe-or-re-consistency-vs.-efficiency" class="level3 smaller">
+<h3 class="smaller anchored" data-anchor-id="fe-or-re-consistency-vs.-efficiency">FE or RE? Consistency vs.&nbsp;efficiency</h3>
+<p>The two estimators trade off <strong>consistency</strong> against <strong>efficiency</strong>:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th><span class="math inline">\(\Cov(\alpha_i,\mathbf x_{it})=0\)</span> (RE valid)</th>
+<th><span class="math inline">\(\Cov(\alpha_i,\mathbf x_{it})\neq0\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>FE (within)</strong></td>
+<td>consistent, <em>inefficient</em></td>
+<td><strong>consistent</strong></td>
+</tr>
+<tr class="even">
+<td><strong>RE (GLS)</strong></td>
+<td>consistent, <strong>efficient</strong></td>
+<td><strong>inconsistent</strong></td>
+</tr>
+</tbody>
+</table>
+<p>So under <span class="math inline">\(H_0:\Cov(\alpha_i,\mathbf x_{it})=0\)</span> the two should <strong>agree</strong>; a large gap is evidence against RE.</p>
+</section>
+<section id="the-hausman-statistic" class="level3 smaller">
+<h3 class="smaller anchored" data-anchor-id="the-hausman-statistic">The Hausman statistic</h3>
+<p><span class="math display">\[\mathbf H=(\hat\bbeta_{FE}-\hat\bbeta_{RE})'\big[\Var(\hat\bbeta_{FE})-\Var(\hat\bbeta_{RE})\big]^{-1}(\hat\bbeta_{FE}-\hat\bbeta_{RE})\ \dto\ \chi^2_{K}.\]</span></p>
+<div class="econ-box econ-box-toolbox" role="note"><div class="econ-box-head"><span class="econ-box-icon" aria-hidden="true">🧰</span><span class="econ-box-label">Researcher's Toolbox</span><span class="econ-box-sep">—</span><span class="econ-box-title">Why we usually report FE anyway — even when Hausman does not reject</span></div><div class="econ-box-body">
+<p><strong>(1) Credibility</strong> — RE needs <span class="math inline">\(\Cov(\alpha_i,\mathbf x_{it})=0\)</span>, but <em>correlated</em> heterogeneity is the very reason we reached for panel data; assuming it away is usually implausible. <strong>(2) The test is weak</strong> — “fail to reject” is not “accept”; Hausman has low power, so it often misses a correlation that is really there. <strong>(3) Asymmetric stakes</strong> — RE buys a modest <strong>efficiency</strong> gain but risks <strong>inconsistency</strong>; FE is consistent either way. Use RE mainly when you need <strong>time-invariant</strong> coefficients — then consider <strong>Hausman–Taylor</strong> or the <strong>Mundlak</strong> device (add the unit means <span class="math inline">\(\bar{\mathbf x}_i\)</span> to RE: it reproduces FE and exposes the very correlation RE assumes away).</p>
+</div></div>
+</section>
+</section>
+<section id="part-vi-fixed-effects-in-practice" class="level1" data-number="6">
+<h1 data-number="6"><span class="header-section-number">6</span> Part VI · Fixed effects in practice</h1>
+<section id="matched-designs-twin-fixed-effects" class="level3 smaller">
+<h3 class="smaller anchored" data-anchor-id="matched-designs-twin-fixed-effects">Matched designs: twin fixed effects</h3>
+<p>Fixed effects work for <strong>any grouping</strong> that shares an unobserved confounder — not only units-over-time. A <strong>matched pair</strong> is a group of size two.</p>
+</section>
+<section id="what-fixed-effects-do-not-solve" class="level3 smaller">
+<h3 class="smaller anchored" data-anchor-id="what-fixed-effects-do-not-solve">What fixed effects do <em>not</em> solve</h3>
+<p>Fixed effects remove <strong>time-invariant</strong> confounders. They are not a cure-all — and selling them as one is a common error.</p>
+</section>
+</section>
+<section id="part-vii-difference-in-differences" class="level1" data-number="7">
+<h1 data-number="7"><span class="header-section-number">7</span> Part VII · Difference-in-differences</h1>
+<section id="two-groups-two-periods" class="level3 smaller">
+<h3 class="smaller anchored" data-anchor-id="two-groups-two-periods">Two groups, two periods</h3>
+<p>The cleanest use of two-way fixed effects. A policy switches on for a <strong>treated</strong> group (<span class="math inline">\(Treat_i=1\)</span>) in the <strong>post</strong> period (<span class="math inline">\(Post_t=1\)</span>); a <strong>control</strong> group never gets it. One regression with the interaction: <span class="math display">\[y_{it}=\beta_0+\beta_1\,Post_t+\beta_2\,Treat_i+\delta\,(Post_t\times Treat_i)+\varepsilon_{it}.\]</span></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../assets/panel-did-2x2.png" class="nostretch img-fluid figure-img" style="width:78.0%" alt="A wide table showing the predicted outcome in each Treatment-by-Post cell, the post-minus-pre difference for each group, and the difference between those differences, which equals delta."></p>
+<figcaption>Writing the predicted mean in each of the four cells and taking the two differences, everything cancels except <span class="math inline">\(\delta\)</span>: the <strong>difference of the differences</strong>.</figcaption>
+</figure>
+</div>
+</section>
+<section id="parallel-trends-the-identifying-assumption" class="level3 smaller">
+<h3 class="smaller anchored" data-anchor-id="parallel-trends-the-identifying-assumption">Parallel trends: the identifying assumption</h3>
+<p>DiD buys identification with one <strong>untestable</strong> assumption: absent the policy, treated and control would have moved on <strong>parallel paths</strong>, so the control’s post−pre change stands in for the treated’s missing counterfactual.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../assets/panel-did-parallel.png" class="nostretch img-fluid figure-img" style="width:44.0%" alt="A difference-in-differences diagram with pre- and post-intervention periods. A green comparison line rises gently; a red treated line rises more steeply after intervention; a dotted red line continues the pre-trend as the counterfactual. The gap between the solid red endpoint and the dotted counterfactual is the intervention effect."></p>
+<figcaption>Control (green) is the treated group’s missing counterfactual (dotted); the gap to the observed treated path (solid red) is <span class="math inline">\(\delta\)</span>. Groups may differ in <strong>level</strong> — only their <strong>trends</strong> must agree.</figcaption>
+</figure>
+</div>
+</section>
+<section id="checking-pre-trends-the-event-study" class="level3 smaller">
+<h3 class="smaller anchored" data-anchor-id="checking-pre-trends-the-event-study">Checking pre-trends: the event study</h3>
+<p>With many periods and unit <strong>and</strong> time effects, estimate one coefficient per period relative to adoption — the <strong>event study</strong> (normalise <span class="math inline">\(\delta_{-1}=0\)</span>): <span class="math display">\[y_{it}=\alpha_i+\gamma_t+\textstyle\sum_{k\neq-1}\delta_k\,\mathbf 1\{t-t^{*}_i=k\}+\varepsilon_{it}.\]</span></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../assets/panel-event-study.png" class="nostretch img-fluid figure-img" style="width:46.0%" alt="A line plot of coefficients against years since adoption of Castle Doctrine laws. Pre-adoption points are flat near zero; a vertical line marks adoption; post-adoption points rise steeply."></p>
+<figcaption>Effects by year since adoption (Castle Doctrine laws): flat and ≈0 <strong>before</strong> adoption — no differential pre-trend, so the assumption is credible — then <strong>rising after</strong>, the dynamic effect. A sloped <em>pre</em>-period is the red flag.</figcaption>
+</figure>
+</div>
+</section>
+<section id="a-clean-application-duflo-2001" class="level3 smaller">
+<h3 class="smaller anchored" data-anchor-id="a-clean-application-duflo-2001">A clean application: Duflo (2001)</h3>
+<p>Indonesia built 61,000 schools (1973–78), <strong>more intensively where more children were out of school</strong>. Children young enough to attend (aged 2–6 in 1974) were exposed; older children (12–17) were not. Two differences — region intensity × cohort — give a DiD with no regression.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../assets/panel-duflo-comparison.png" class="nostretch img-fluid figure-img" style="width:52.0%" alt="A two-by-two table titled Intensity of the Building Program. Rows are the young cohort aged 2 to 6 and the older cohort aged 12 to 17; columns are High and Low intensity. Differences are 0.47 and 0.36; the difference-in-differences is 0.12 with standard error 0.089."></p>
+<figcaption>The older cohort is the <strong>control</strong> — same regions, too old to benefit — so its High−Low gap (0.36) is the counterfactual for the young cohort’s (0.47). DiD <span class="math inline">\(=0.47-0.36=0.12\)</span> extra years of schooling, from the program.</figcaption>
+</figure>
+</div>
+</section>
+<section id="duflo-falsification-and-dynamics" class="level3 smaller">
+<h3 class="smaller anchored" data-anchor-id="duflo-falsification-and-dynamics">Duflo: falsification and dynamics</h3>
+<p>The transparent design makes its assumptions <strong>checkable</strong> — the two robustness moves every credible DiD now reports.</p>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../assets/panel-duflo-placebo.png" class="nostretch img-fluid figure-img" style="width:100.0%" alt="A placebo difference-in-differences plot for cohorts that should show no effect; the estimated difference is near zero."></p>
+<figcaption>Placebo: a DiD on cohorts too old to benefit returns ≈0 — no spurious effect.</figcaption>
+</figure>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../assets/panel-duflo-cohort.png" class="nostretch img-fluid figure-img" style="width:100.0%" alt="Program effect estimated separately per birth cohort; near zero for older cohorts and increasing for younger, exposed cohorts."></p>
+<figcaption>Effect by cohort: ≈0 for cohorts too old, rising for the exposed young cohorts — an event study in age.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="threats-extensions-and-the-frontier" class="level3 smaller">
+<h3 class="smaller anchored" data-anchor-id="threats-extensions-and-the-frontier">Threats, extensions, and the frontier</h3>
+</section>
+</section>
+<section id="part-viii-modern-difference-in-differences" class="level1" data-number="8">
+<h1 data-number="8"><span class="header-section-number">8</span> Part VIII · Modern difference-in-differences</h1>
+<section id="when-adoption-is-staggered" class="level3 smaller">
+<h3 class="smaller anchored" data-anchor-id="when-adoption-is-staggered">When adoption is staggered</h3>
+<p>Textbook DiD has one treatment date. Real policies roll out <strong>unit by unit over years</strong> — states adopt a law at different times. The natural generalisation is two-way fixed effects with a staggered indicator <span class="math inline">\(D_{it}=\mathbf 1\{\text{unit } i
+\text{ treated at } t\}\)</span>: <span class="math display">\[y_{it}=\alpha_i+\gamma_t+\delta\,D_{it}+\varepsilon_{it}.\]</span> It looks innocent — but <span class="math inline">\(\hat\delta\)</span> is now a <strong>single</strong> number summarising many treatments that may bite <strong>differently</strong> and <strong>grow over time</strong>.</p>
+</section>
+<section id="what-twfe-estimates-goodmanbacon" class="level3 smaller">
+<h3 class="smaller anchored" data-anchor-id="what-twfe-estimates-goodmanbacon">What TWFE estimates: Goodman–Bacon</h3>
+<p>Goodman–Bacon (2021): the staggered TWFE estimate is a <strong>weighted average of every possible 2×2 DiD</strong> between timing groups — and the weights, fixed by group sizes and timing, <strong>need not be positive</strong>.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../assets/panel-goodman-bacon.svg" class="nostretch img-fluid figure-img" style="width:66.0%" alt="Two horizontal timelines, Group A (early) and Group B (late). Each is untreated (faint) until its adoption date, then treated (coloured). Between A's and B's adoption dates, a clean 2x2 compares treated A with not-yet-treated B. After B's adoption, a forbidden 2x2 compares B with already-treated A, flagged as carrying a negative weight if effects grow."></p>
+<figcaption>With two adoption dates, TWFE forms 2×2’s of two kinds. <strong>Clean:</strong> before B adopts, use B as a <em>not-yet-treated</em> control for A. <strong>Forbidden:</strong> after B adopts, use A — <strong>already treated</strong> — as a “control” for B; if A’s effect is still growing, this comparison enters with a <strong>negative weight</strong>.</figcaption>
+</figure>
+</div>
+</section>
+<section id="the-modern-event-study" class="level3 smaller">
+<h3 class="smaller anchored" data-anchor-id="the-modern-event-study">The modern event study</h3>
+<p>The event study — one coefficient per period relative to adoption — is the right object (it shows <em>dynamics</em> and lets us <em>check pre-trends</em>). But under staggered timing the <strong>naive</strong> TWFE event study inherits the same contamination.</p>
+</section>
+<section id="the-heterogeneity-robust-toolkit" class="level3 smaller">
+<h3 class="smaller anchored" data-anchor-id="the-heterogeneity-robust-toolkit">The heterogeneity-robust toolkit</h3>
+<p>A wave of estimators rebuilds DiD from <strong>clean comparisons</strong>, letting effects vary by group and over time. We <strong>name and place</strong> them — the formal development is <strong>Econometria II</strong>.</p>
+</section>
+</section>
+<section id="part-ix-synthesis" class="level1" data-number="9">
+<h1 data-number="9"><span class="header-section-number">9</span> Part IX · Synthesis</h1>
+<section id="what-to-take-away" class="level3 smaller">
+<h3 class="smaller anchored" data-anchor-id="what-to-take-away">What to take away</h3>
+</section>
+</section>
+<section id="references" class="level1" data-number="10">
+<h1 data-number="10"><span class="header-section-number">10</span> References</h1>
+<section id="references-1" class="level3 smaller">
+<h3 class="smaller anchored" data-anchor-id="references-1">References</h3>
+<ul>
+<li><strong>Greene</strong>, <em>Econometric Analysis</em>, ch.&nbsp;11 (Models for Panel Data).</li>
+<li><strong>Hansen</strong>, <em>Econometrics</em>, ch.&nbsp;17 (Panel Data).</li>
+<li><strong>Hausman</strong> (1978), “Specification Tests in Econometrics”, <em>Econometrica</em>.</li>
+<li><strong>Black, Devereux &amp; Salvanes</strong> (2007), “From the Cradle to the Labor Market? The Effect of Birth Weight”, <em>QJE</em>.</li>
+<li><strong>Duflo</strong> (2001), “Schooling and Labor Market Consequences of School Construction in Indonesia”, <em>AER</em>.</li>
+<li><em>Frontier (Econometria II):</em> Callaway &amp; Sant’Anna (2021); Sun &amp; Abraham (2021).</li>
+</ul>
+
+
+</section>
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->
+<!--
+  Annotated equations: link each \eqt{key}{...} term in the rendered math to its
+  explanation card, in both directions.
+
+  Injected via `include-after-body`, so the DOM exists when this runs. MathJax
+  typesets asynchronously, so we wait for the `econ:mathjax-done` event fired by
+  assets/mathjax.html (with a polling fallback in case MathJax is absent or the
+  event was missed).
+
+  Behaviour: hovering or focusing either a term or its card highlights both.
+  Clicking a term pins the pair, so it survives the pointer moving away — which
+  matters when the note is long enough to read.
+-->
+<script>
+(function () {
+  'use strict';
+
+  var PINNED = 'eqt-pinned';
+  var ACTIVE = 'eqt-active';
+
+  // wire() can be reached from three paths (the MathJax event, DOMContentLoaded,
+  // and the polling fallback). Without this guard the later paths bind a second
+  // set of handlers and every click toggles the pin twice, i.e. never pins.
+  var wired = false;
+
+  function wire(root) {
+    if (wired) return true;
+
+    var terms = root.querySelectorAll('.eqt');
+    if (!terms.length) return false;
+
+    wired = true;
+
+    // MathJax emits \class{eqt eqt-a} on possibly several nested nodes; index by key.
+    var byKey = {};
+    terms.forEach(function (el) {
+      var key = null;
+      el.classList.forEach(function (c) {
+        if (c.indexOf('eqt-') === 0 && c !== 'eqt-active' && c !== 'eqt-pinned') {
+          key = c.slice(4);
+        }
+      });
+      if (!key) return;
+      (byKey[key] = byKey[key] || []).push(el);
+      el.setAttribute('data-eqt', key);
+      el.setAttribute('tabindex', '0');
+      el.setAttribute('role', 'button');
+      el.setAttribute('aria-label', 'Equation term ' + key);
+    });
+
+    var notes = root.querySelectorAll('.econ-eqnote-note');
+    var noteByKey = {};
+    notes.forEach(function (n) { noteByKey[n.getAttribute('data-eqt')] = n; });
+
+    function partners(key) {
+      var list = (byKey[key] || []).slice();
+      if (noteByKey[key]) list.push(noteByKey[key]);
+      return list;
+    }
+
+    function setActive(key, on) {
+      partners(key).forEach(function (el) { el.classList.toggle(ACTIVE, on); });
+    }
+
+    function clearPins(scope) {
+      scope.querySelectorAll('.' + PINNED).forEach(function (el) {
+        el.classList.remove(PINNED);
+        el.classList.remove(ACTIVE);
+      });
+    }
+
+    function togglePin(key, container) {
+      var already = (byKey[key] || []).some(function (el) {
+        return el.classList.contains(PINNED);
+      });
+      clearPins(container);
+      if (!already) {
+        partners(key).forEach(function (el) {
+          el.classList.add(PINNED);
+          el.classList.add(ACTIVE);
+        });
+      }
+    }
+
+    function bind(el) {
+      var key = el.getAttribute('data-eqt');
+      if (!key) return;
+      var container = el.closest('.econ-eqnote') || root;
+
+      el.addEventListener('mouseenter', function () { setActive(key, true); });
+      el.addEventListener('mouseleave', function () {
+        if (!el.classList.contains(PINNED)) setActive(key, false);
+      });
+      el.addEventListener('focus', function () { setActive(key, true); });
+      el.addEventListener('blur', function () {
+        if (!el.classList.contains(PINNED)) setActive(key, false);
+      });
+      el.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        togglePin(key, container);
+      });
+      el.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          togglePin(key, container);
+        }
+      });
+    }
+
+    terms.forEach(bind);
+    notes.forEach(bind);
+
+    // Clicking outside any annotated equation releases the pin.
+    document.addEventListener('click', function (ev) {
+      if (!ev.target.closest('.econ-eqnote')) clearPins(root);
+    });
+
+    return true;
+  }
+
+  var timer = null;
+
+  function stopPolling() {
+    if (timer !== null) {
+      clearInterval(timer);
+      timer = null;
+    }
+  }
+
+  function start() {
+    if (wire(document)) {
+      stopPolling();
+      return;
+    }
+    if (timer !== null) return;
+    // Fallback: MathJax may not have finished (or may not be present at all).
+    var tries = 0;
+    timer = setInterval(function () {
+      if (wire(document) || ++tries > 40) stopPolling();
+    }, 150);
+  }
+
+  document.addEventListener('econ:mathjax-done', start);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start);
+  } else {
+    start();
+  }
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../notas/12-nonlinear.html" class="pagination-link" aria-label="12 · Maximum Likelihood and Binary Choice">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">12 · Maximum Likelihood and Binary Choice</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../slides/notas/01-map.html" class="pagination-link" aria-label="1 · Econometrics, the DGP, and the Map">
+        <span class="nav-page-text">1 · Econometrics, the DGP, and the Map</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>Econometrics I — PIMES/UFPE</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Built with Quarto</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+<script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>
