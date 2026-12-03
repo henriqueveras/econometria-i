@@ -729,6 +729,7 @@ window.Quarto = {
   <li><a href="#part-iv-random-effects" id="toc-part-iv-random-effects" class="nav-link" data-scroll-target="#part-iv-random-effects"><span class="header-section-number">4</span> Part IV · Random effects</a>
   <ul class="collapse">
   <li><a href="#the-error-components-model" id="toc-the-error-components-model" class="nav-link" data-scroll-target="#the-error-components-model">The error-components model</a></li>
+  <li><a href="#two-channels-and-why-gls-trusts-one-less" id="toc-two-channels-and-why-gls-trusts-one-less" class="nav-link" data-scroll-target="#two-channels-and-why-gls-trusts-one-less">Two channels, and why GLS trusts one less</a></li>
   <li><a href="#random-effects-as-gls-quasi-demeaning" id="toc-random-effects-as-gls-quasi-demeaning" class="nav-link" data-scroll-target="#random-effects-as-gls-quasi-demeaning">Random effects as GLS: quasi-demeaning</a></li>
   <li><a href="#feasible-gls-estimating-the-variance-components" id="toc-feasible-gls-estimating-the-variance-components" class="nav-link" data-scroll-target="#feasible-gls-estimating-the-variance-components">Feasible GLS: estimating the variance components</a></li>
   </ul></li>
@@ -736,6 +737,7 @@ window.Quarto = {
   <ul class="collapse">
   <li><a href="#fe-or-re-consistency-vs.-efficiency" id="toc-fe-or-re-consistency-vs.-efficiency" class="nav-link" data-scroll-target="#fe-or-re-consistency-vs.-efficiency">FE or RE? Consistency vs.&nbsp;efficiency</a></li>
   <li><a href="#the-hausman-statistic" id="toc-the-hausman-statistic" class="nav-link" data-scroll-target="#the-hausman-statistic">The Hausman statistic</a></li>
+  <li><a href="#the-mundlak-device-hausman-as-a-regression" id="toc-the-mundlak-device-hausman-as-a-regression" class="nav-link" data-scroll-target="#the-mundlak-device-hausman-as-a-regression">The Mundlak device: Hausman as a regression</a></li>
   </ul></li>
   <li><a href="#part-vi-fixed-effects-in-practice" id="toc-part-vi-fixed-effects-in-practice" class="nav-link" data-scroll-target="#part-vi-fixed-effects-in-practice"><span class="header-section-number">6</span> Part VI · Fixed effects in practice</a>
   <ul class="collapse">
@@ -878,24 +880,34 @@ window.Quarto = {
 </section>
 <section id="two-way-fixed-effects-adding-time" class="level3 smaller">
 <h3 class="smaller anchored" data-anchor-id="two-way-fixed-effects-adding-time">Two-way fixed effects: adding time</h3>
-<p>Units are not the only source of common, unobserved shocks — a recession, a nationwide reform, a price spike hits <strong>everyone in period <span class="math inline">\(t\)</span></strong>. Add a <strong>time</strong> effect <span class="math inline">\(\gamma_t\)</span>: <span class="math display">\[y_{it}=\mathbf x_{it}'\bbeta+\alpha_i+\gamma_t+\varepsilon_{it}.\]</span></p>
+<p>Units are not the only source of common, unobserved shocks — a recession, a nationwide reform, a price spike hits <strong>everyone in period <span class="math inline">\(t\)</span></strong>. Add a <strong>time</strong> effect <span class="math inline">\(\gamma_t\)</span>: <span class="math display">\[y_{it}=\mathbf x_{it}'\bbeta+\alpha_i+\gamma_t+\varepsilon_{it}.\]</span> Sweeping <strong>both</strong> out is a <strong>double demeaning</strong> — subtract the unit mean, subtract the time mean, and <strong>add back the grand mean</strong> (otherwise it is removed twice): <span class="math display">\[\ddot{\mathbf x}_{it}=\mathbf x_{it}-\bar{\mathbf x}_i-\bar{\mathbf x}_t+\bar{\bar{\mathbf x}}.\]</span></p>
 </section>
 <section id="fixed-effects-or-first-differences" class="level3 smaller">
 <h3 class="smaller anchored" data-anchor-id="fixed-effects-or-first-differences">Fixed effects or first differences?</h3>
 <p>Both kill <span class="math inline">\(\alpha_i\)</span> and use only within variation, and at <span class="math inline">\(T=2\)</span> they coincide. For <span class="math inline">\(T&gt;2\)</span> they differ, and the choice is about the <strong>error structure</strong>.</p>
+<div class="econ-box econ-box-toolbox" role="note"><div class="econ-box-head"><span class="econ-box-icon" aria-hidden="true">🧰</span><span class="econ-box-label">Researcher's Toolbox</span><span class="econ-box-sep">—</span><span class="econ-box-title">Where FD really earns its keep</span></div><div class="econ-box-body">
+<p>On its own, FD is the efficient choice only when <span class="math inline">\(\varepsilon_{it}\)</span> is a <strong>random walk</strong> — uncommon. Its real home is the <strong>dynamic panel</strong>: with a lagged dependent variable (or feedback from shocks to future <span class="math inline">\(\mathbf x\)</span>), strict exogeneity fails and <em>neither</em> plain FE nor FD is consistent. <strong>Arellano–Bond</strong> then differences to kill <span class="math inline">\(\alpha_i\)</span> and instruments <span class="math inline">\(\Delta\mathbf x\)</span> with <strong>lagged levels</strong> — valid <em>because</em> FD touches only adjacent periods (→ Econometria II).</p>
+</div></div>
 </section>
 </section>
 <section id="part-iv-random-effects" class="level1" data-number="4">
 <h1 data-number="4"><span class="header-section-number">4</span> Part IV · Random effects</h1>
 <section id="the-error-components-model" class="level3 smaller">
 <h3 class="smaller anchored" data-anchor-id="the-error-components-model">The error-components model</h3>
-<p>Now assume <span class="math inline">\(\alpha_i\)</span> (write it <span class="math inline">\(u_i\)</span>) is <strong>uncorrelated</strong> with <span class="math inline">\(\mathbf x_{it}\)</span>: <span class="math inline">\(\E[u_i\mid\mathbf X_i]=0\)</span>. Throwing away the between variation (as FE does) is then wasteful. Keep it, and treat the composite error <span class="math inline">\(\eta_{it}=u_i+\varepsilon_{it}\)</span> as having an <strong>equicorrelated</strong> structure within each unit: <span class="math display">\[\boldsymbol\Sigma=\E[\boldsymbol\eta_i\boldsymbol\eta_i']=\sigma_\varepsilon^2\mathbf I_T+\sigma_u^2\,\mathbf i_T\mathbf i_T',
+<p>Now assume <span class="math inline">\(\alpha_i\)</span> (write it <span class="math inline">\(u_i\)</span>) is <strong>uncorrelated</strong> with <span class="math inline">\(\mathbf x_{it}\)</span>: <span class="math inline">\(\E[u_i\mid\mathbf X_i]=0\)</span>. Throwing away the between variation (as FE does) is then wasteful. Keep it, and treat the composite error <span class="math inline">\(\eta_{it}=u_i+\varepsilon_{it}\)</span> as having an <strong>equicorrelated</strong> structure within each unit: <span class="math display">\[\boldsymbol\Sigma=\E[\boldsymbol\eta_i\boldsymbol\eta_i']=\sigma_\varepsilon^2\mathbf I_T+\sigma_u^2\,\boldsymbol\iota_T\boldsymbol\iota_T',
 \qquad \boldsymbol\Omega=\mathbf I_n\otimes\boldsymbol\Sigma.\]</span></p>
+</section>
+<section id="two-channels-and-why-gls-trusts-one-less" class="level3 smaller">
+<h3 class="smaller anchored" data-anchor-id="two-channels-and-why-gls-trusts-one-less">Two channels, and why GLS trusts one less</h3>
+<p>GLS’s one rule (Lecture 7): <strong>more weight to reliable data, less to noisy data</strong> (weight <span class="math inline">\(\propto\)</span> inverse variance). Both channels estimate the <strong>same</strong> <span class="math inline">\(\bbeta\)</span>, but <span class="math inline">\(u_i\)</span> behaves differently in each:</p>
+<div class="econ-box econ-box-dgp" role="note"><div class="econ-box-head"><span class="econ-box-icon" aria-hidden="true">◆</span><span class="econ-box-label">What is the DGP?</span><span class="econ-box-sep">—</span><span class="econ-box-title">The one line to remember</span></div><div class="econ-box-body">
+<p>The unit mean carries the <strong>whole</strong> <span class="math inline">\(u_i\)</span> (averaging a constant changes nothing); the within transform <strong>throws it away</strong>. That asymmetry is what RE exploits — and why it only <em>partly</em> demeans.</p>
+</div></div>
 </section>
 <section id="random-effects-as-gls-quasi-demeaning" class="level3 smaller">
 <h3 class="smaller anchored" data-anchor-id="random-effects-as-gls-quasi-demeaning">Random effects as GLS: quasi-demeaning</h3>
-<p>GLS is OLS on <span class="math inline">\(\boldsymbol\Sigma^{-1/2}\)</span>-transformed data, and here the transform is a <strong>partial</strong> demeaning — subtract only a <strong>fraction</strong> <span class="math inline">\(\theta\)</span> of the unit mean: <span class="math display">\[y_{it}-\theta\,\bar y_i=(\mathbf x_{it}-\theta\,\bar{\mathbf x}_i)'\bbeta+(\cdots),
-\qquad \theta=1-\frac{\sigma_\varepsilon}{\sqrt{\sigma_\varepsilon^2+T\sigma_u^2}}.\]</span></p>
+<p>That discount has an exact size. GLS (OLS on <span class="math inline">\(\boldsymbol\Sigma^{-1/2}\)</span>-transformed data) subtracts only a <strong>fraction</strong> <span class="math inline">\(\theta\)</span> of the unit mean — and <span class="math inline">\(\theta\)</span> is <strong>one minus the ratio of the two noises</strong>: <span class="math display">\[y_{it}-\theta\,\bar y_i=(\mathbf x_{it}-\theta\,\bar{\mathbf x}_i)'\bbeta+(\cdots),
+\qquad \theta=1-\frac{\sigma_\varepsilon}{\sqrt{\sigma_\varepsilon^2+T\sigma_u^2}}=1-\frac{\text{within noise}}{\text{between noise}}.\]</span></p>
 </section>
 <section id="feasible-gls-estimating-the-variance-components" class="level3 smaller">
 <h3 class="smaller anchored" data-anchor-id="feasible-gls-estimating-the-variance-components">Feasible GLS: estimating the variance components</h3>
@@ -938,9 +950,13 @@ window.Quarto = {
 <section id="the-hausman-statistic" class="level3 smaller">
 <h3 class="smaller anchored" data-anchor-id="the-hausman-statistic">The Hausman statistic</h3>
 <p><span class="math display">\[\mathbf H=(\hat\bbeta_{FE}-\hat\bbeta_{RE})'\big[\Var(\hat\bbeta_{FE})-\Var(\hat\bbeta_{RE})\big]^{-1}(\hat\bbeta_{FE}-\hat\bbeta_{RE})\ \dto\ \chi^2_{K}.\]</span></p>
-<div class="econ-box econ-box-toolbox" role="note"><div class="econ-box-head"><span class="econ-box-icon" aria-hidden="true">🧰</span><span class="econ-box-label">Researcher's Toolbox</span><span class="econ-box-sep">—</span><span class="econ-box-title">Why we usually report FE anyway — even when Hausman does not reject</span></div><div class="econ-box-body">
-<p><strong>(1) Credibility</strong> — RE needs <span class="math inline">\(\Cov(\alpha_i,\mathbf x_{it})=0\)</span>, but <em>correlated</em> heterogeneity is the very reason we reached for panel data; assuming it away is usually implausible. <strong>(2) The test is weak</strong> — “fail to reject” is not “accept”; Hausman has low power, so it often misses a correlation that is really there. <strong>(3) Asymmetric stakes</strong> — RE buys a modest <strong>efficiency</strong> gain but risks <strong>inconsistency</strong>; FE is consistent either way. Use RE mainly when you need <strong>time-invariant</strong> coefficients — then consider <strong>Hausman–Taylor</strong> or the <strong>Mundlak</strong> device (add the unit means <span class="math inline">\(\bar{\mathbf x}_i\)</span> to RE: it reproduces FE and exposes the very correlation RE assumes away).</p>
+<div class="econ-box econ-box-toolbox" role="note"><div class="econ-box-head"><span class="econ-box-icon" aria-hidden="true">🧰</span><span class="econ-box-label">Researcher's Toolbox</span><span class="econ-box-sep">—</span><span class="econ-box-title">Why we usually report FE anyway</span></div><div class="econ-box-body">
+<p><strong>(1) Credibility</strong> — RE needs <span class="math inline">\(\Cov(\alpha_i,\mathbf x_{it})=0\)</span>, but <em>correlated</em> heterogeneity is the very reason we reached for panel data; assuming it away is usually implausible. <strong>(2) The test is weak</strong> — “fail to reject” is not “accept”; Hausman has low power, so it often misses a correlation that is really there. <strong>(3) Asymmetric stakes</strong> — RE buys a modest <strong>efficiency</strong> gain but risks <strong>inconsistency</strong>; FE is consistent either way. Use RE mainly when you genuinely need <strong>time-invariant</strong> coefficients — via <strong>Hausman–Taylor</strong> or the <strong>Mundlak</strong> device (next slide).</p>
 </div></div>
+</section>
+<section id="the-mundlak-device-hausman-as-a-regression" class="level3 smaller">
+<h3 class="smaller anchored" data-anchor-id="the-mundlak-device-hausman-as-a-regression">The Mundlak device: Hausman as a regression</h3>
+<p>Rather than <strong>assume</strong> <span class="math inline">\(\Cov(\alpha_i,\mathbf x_{it})=0\)</span> (RE) or <strong>sweep</strong> <span class="math inline">\(\alpha_i\)</span> away (FE), <strong>model</strong> the correlation. Since <span class="math inline">\(\alpha_i\)</span> is time-invariant, it can only correlate with <span class="math inline">\(\mathbf x\)</span> through the unit <strong>mean</strong> <span class="math inline">\(\bar{\mathbf x}_i\)</span>: <span class="math display">\[\alpha_i=\bar{\mathbf x}_i'\boldsymbol\gamma+a_i,\qquad a_i\perp\bar{\mathbf x}_i\ \text{(by construction)}.\]</span> Substituting into <span class="math inline">\(y_{it}=\mathbf x_{it}'\bbeta+\alpha_i+\varepsilon_{it}\)</span> gives the <strong>augmented RE</strong>, where <span class="math inline">\(a_i\)</span> now <em>does</em> satisfy the RE assumption: <span class="math display">\[y_{it}=\mathbf x_{it}'\bbeta+\bar{\mathbf x}_i'\boldsymbol\gamma+(a_i+\varepsilon_{it}).\]</span></p>
 </section>
 </section>
 <section id="part-vi-fixed-effects-in-practice" class="level1" data-number="6">
