@@ -555,25 +555,39 @@ window.Quarto = {
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
-      <span class="sidebar-item-text sidebar-link text-start">
- <span class="menu-text">IV — Nonlinear Estimation</span></span>
-  </li>
-<li class="sidebar-item">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">IV — Nonlinear Estimation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../notas/12-nonlinear.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">12 · Maximum Likelihood and Binary Choice</span></a>
   </div>
 </li>
-        <li class="sidebar-item sidebar-item-section">
-      <span class="sidebar-item-text sidebar-link text-start">
- <span class="menu-text">V — Panel Data</span></span>
+      </ul>
   </li>
-<li class="sidebar-item">
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">V — Panel Data</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../notas/13-panel.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">13 · Panel Data: Fixed Effects, Random Effects, Hausman</span></a>
   </div>
 </li>
+      </ul>
+  </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
@@ -649,13 +663,13 @@ window.Quarto = {
  <span class="menu-text">11 · Moment Conditions and GMM</span></a>
   </div>
 </li>
-<li class="sidebar-item">
+          <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../slides/notas/12-nonlinear.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">12 · Maximum Likelihood and Binary Choice</span></a>
   </div>
 </li>
-<li class="sidebar-item">
+          <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../slides/notas/13-panel.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">13 · Panel Data: Fixed Effects, Random Effects, Hausman</span></a>
@@ -694,6 +708,7 @@ window.Quarto = {
   <li><a href="#problem-set-2-finite-and-large-samples" id="toc-problem-set-2-finite-and-large-samples" class="nav-link" data-scroll-target="#problem-set-2-finite-and-large-samples"><span class="header-section-number">2</span> Problem Set 2 — Finite and Large Samples</a></li>
   <li><a href="#problem-set-3-hypothesis-testing-gls-and-clustering" id="toc-problem-set-3-hypothesis-testing-gls-and-clustering" class="nav-link" data-scroll-target="#problem-set-3-hypothesis-testing-gls-and-clustering"><span class="header-section-number">3</span> Problem Set 3 — Hypothesis Testing, GLS, and Clustering</a></li>
   <li><a href="#problem-set-4-instrumental-variables-and-resampling" id="toc-problem-set-4-instrumental-variables-and-resampling" class="nav-link" data-scroll-target="#problem-set-4-instrumental-variables-and-resampling"><span class="header-section-number">4</span> Problem Set 4 — Instrumental Variables and Resampling</a></li>
+  <li><a href="#problem-set-5-gmm-maximum-likelihood-binary-choice-and-panel-data" id="toc-problem-set-5-gmm-maximum-likelihood-binary-choice-and-panel-data" class="nav-link" data-scroll-target="#problem-set-5-gmm-maximum-likelihood-binary-choice-and-panel-data"><span class="header-section-number">5</span> Problem Set 5 — GMM, Maximum Likelihood, Binary Choice, and Panel Data</a></li>
   </ul>
 </nav>
     </div>
@@ -753,6 +768,11 @@ window.Quarto = {
 <h2 data-number="4" class="anchored" data-anchor-id="problem-set-4-instrumental-variables-and-resampling"><span class="header-section-number">4</span> Problem Set 4 — Instrumental Variables and Resampling</h2>
 <p>Endogeneity and identification, the IV and 2SLS estimators, the asymptotic distribution of 2SLS, weak instruments, and the Monte Carlo and bootstrap resampling methods.</p>
 <p><a href="lista-4-iv.pdf" class="btn btn-primary" target="_blank">Download — Problem Set 4 (PDF)</a></p>
+</section>
+<section id="problem-set-5-gmm-maximum-likelihood-binary-choice-and-panel-data" class="level2" data-number="5">
+<h2 data-number="5" class="anchored" data-anchor-id="problem-set-5-gmm-maximum-likelihood-binary-choice-and-panel-data"><span class="header-section-number">5</span> Problem Set 5 — GMM, Maximum Likelihood, Binary Choice, and Panel Data</h2>
+<p>The generalized method of moments — moment conditions, the weighted criterion, the optimal weight, and the overidentification <span class="math inline">\(J\)</span>-test; maximum likelihood — the score, Fisher information, and the Cramér–Rao bound; binary-choice models (logit and probit), their likelihood, and marginal effects; and panel data — the within and fixed-effects estimators (within <span class="math inline">\(\equiv\)</span> LSDV via FWL), random effects and the quasi-demeaning <span class="math inline">\(\theta\)</span>, the Hausman test and the Mundlak device, and difference-in-differences.</p>
+<p><a href="lista-5-mle-painel.pdf" class="btn btn-primary" target="_blank">Download — Problem Set 5 (PDF)</a></p>
 
 
 </section>
