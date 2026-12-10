@@ -403,7 +403,7 @@ Henrique Veras
 <li><strong>In practice:</strong> report FE with <strong>cluster-robust</strong> SEs (robust to the choice either way); use the FE–FD gap as an informal specification check — a large gap warns that <strong>strict exogeneity</strong> (the shared assumption) is violated.</li>
 </ul>
 <div class="econ-box econ-box-toolbox" role="note"><div class="econ-box-head"><span class="econ-box-icon" aria-hidden="true">🧰</span><span class="econ-box-label">Researcher's Toolbox</span><span class="econ-box-sep">—</span><span class="econ-box-title">Where FD really earns its keep</span></div><div class="econ-box-body">
-<p>On its own, FD is the efficient choice only when <span class="math inline">\(\varepsilon_{it}\)</span> is a <strong>random walk</strong> — uncommon. Its real home is the <strong>dynamic panel</strong>: with a lagged dependent variable (or feedback from shocks to future <span class="math inline">\(\mathbf x\)</span>), strict exogeneity fails and <em>neither</em> plain FE nor FD is consistent. <strong>Arellano–Bond</strong> then differences to kill <span class="math inline">\(\alpha_i\)</span> and instruments <span class="math inline">\(\Delta\mathbf x\)</span> with <strong>lagged levels</strong> — valid <em>because</em> FD touches only adjacent periods (→ Econometria II).</p>
+<p>On its own, FD is the efficient choice only when <span class="math inline">\(\varepsilon_{it}\)</span> is a <strong>random walk</strong> — uncommon. Its real home is the <strong>dynamic panel</strong>: with a lagged dependent variable (or feedback from shocks to future <span class="math inline">\(\mathbf x\)</span>), strict exogeneity fails and <em>neither</em> plain FE nor FD is consistent. <strong>Arellano–Bond</strong> then differences to kill <span class="math inline">\(\alpha_i\)</span> and instruments <span class="math inline">\(\Delta\mathbf x\)</span> with <strong>lagged levels</strong> — valid <em>because</em> FD touches only adjacent periods.</p>
 </div></div>
 </section></section>
 <section>
@@ -513,6 +513,30 @@ Henrique Veras
 <li><strong><span class="math inline">\(\hat\bbeta\)</span> comes out equal to <span class="math inline">\(\hat\bbeta_{FE}\)</span>.</strong> With <span class="math inline">\(\bar{\mathbf x}_i\)</span> in the regression, the means absorb the between variation; <span class="math inline">\(\bbeta\)</span> is identified from <strong>within</strong> only (FWL). The augmented RE <em>contains</em> FE.</li>
 <li><strong>Why prefer it:</strong> robust SEs on <span class="math inline">\(\boldsymbol\gamma\)</span> stay valid when the classic variance-difference form is <strong>not positive-definite</strong> or the errors are heteroskedastic / serially correlated — the modern, practical Hausman.</li>
 </ul>
+<aside class="notes">
+<p><strong>De onde sai <span class="math inline">\(\boldsymbol\gamma=(\text{between})-(\text{within})\)</span> (para a lousa).</strong></p>
+<p><em>Passo 1 — blocos ortogonais.</em> Com <span class="math inline">\(\mathbf x_{it}=\bar{\mathbf x}_i+\ddot{\mathbf x}_{it}\)</span>, a parte sistemática da RE aumentada vira <span class="math inline">\(\mathbf x_{it}'\bbeta+\bar{\mathbf x}_i'\boldsymbol\gamma=\ddot{\mathbf x}_{it}'\bbeta+\bar{\mathbf x}_i'(\bbeta+\boldsymbol\gamma)\)</span>. Como <span class="math inline">\(\sum_t\ddot{\mathbf x}_{it}=0\)</span>, os blocos <em>within</em> e <em>between</em> são ortogonais (<span class="math inline">\(\sum_{it}\ddot{\mathbf x}_{it}\bar{\mathbf x}_i'=0\)</span>); por FWL o coeficiente de <span class="math inline">\(\ddot{\mathbf x}_{it}\)</span> é o estimador <strong>within</strong> <span class="math inline">\(\hat\bbeta_W\)</span> e o de <span class="math inline">\(\bar{\mathbf x}_i\)</span> é o <strong>between</strong> <span class="math inline">\(\hat\bbeta_B\)</span>. Casando os coeficientes: o de <span class="math inline">\(\mathbf x_{it}\)</span> é <span class="math inline">\(\hat\bbeta_W\)</span> e <span class="math display">\[\boldsymbol\gamma=\hat\bbeta_B-\hat\bbeta_W=(\text{between})-(\text{within}).\]</span></p>
+<p><em>Passo 2 — plims.</em> O within varre <span class="math inline">\(\alpha_i\)</span>, logo <span class="math inline">\(\hat\bbeta_W\pto\bbeta\)</span>. Tirando a média do modelo sobre <span class="math inline">\(t\)</span>, <span class="math inline">\(\bar y_i=\bar{\mathbf x}_i'\bbeta+\alpha_i+\bar\varepsilon_i\)</span>, então o between carrega o viés de variável omitida: <span class="math display">\[\hat\bbeta_B\pto\bbeta+[\Var(\bar{\mathbf x}_i)]^{-1}\Cov(\bar{\mathbf x}_i,\alpha_i).\]</span> Subtraindo, <span class="math inline">\(\bbeta\)</span> cancela: <span class="math display">\[\boldsymbol\gamma\pto[\Var(\bar{\mathbf x}_i)]^{-1}\Cov(\bar{\mathbf x}_i,\alpha_i).\]</span></p>
+<p><em>Passo 3.</em> <span class="math inline">\(\boldsymbol\gamma=0\iff\Cov(\bar{\mathbf x}_i,\alpha_i)=0\iff\Cov(\alpha_i,\mathbf x_{it})=0\)</span> (sob Mundlak, toda a correlação de <span class="math inline">\(\alpha_i\)</span> com <span class="math inline">\(\mathbf x\)</span> vive na média). Testar <span class="math inline">\(\boldsymbol\gamma=0\)</span> <strong>é</strong> Hausman — e com SE robusto em <span class="math inline">\(\boldsymbol\gamma\)</span> dispensa a forma de diferença-de-variâncias.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="two-cousins-of-mundlak" class="slide level3 smaller">
+<h3>Two cousins of Mundlak</h3>
+<p>Same cast throughout: wages on <strong>experience</strong> (time-varying), <strong>education</strong> (time-invariant), ability <span class="math inline">\(\alpha_i\)</span> unseen.</p>
+<ul>
+<li><strong>Correlation that differs by period → Chamberlain (1982).</strong> If ability tracks <em>recent</em> experience more than old, the mean <span class="math inline">\(\bar{\mathbf x}_i\)</span> averages that away. Chamberlain controls the <strong>whole history</strong> — a free coefficient on <span class="math inline">\(\mathbf x_{it}\)</span> <em>in each period</em>, not on the mean. Mundlak is its equal-weights special case; this is the general <strong>correlated random effects</strong>.</li>
+<li><strong>A time-invariant coefficient → Hausman–Taylor (1981).</strong> FE erases education along with <span class="math inline">\(\alpha_i\)</span>; RE needs education <span class="math inline">\(\perp\alpha_i\)</span> (implausible). H–T <strong>splits regressors into clean and correlated</strong> and uses the exogenous within variation as <strong>internal instruments</strong> — recovering the return to education with <em>no external instrument</em>.</li>
+</ul>
 </section></section>
 <section>
 <section id="part-vi-fixed-effects-in-practice" class="title-slide slide level1 center">
@@ -543,6 +567,16 @@ Henrique Veras
 <section id="part-vii-difference-in-differences" class="title-slide slide level1 center">
 <h1>Part VII · Difference-in-differences</h1>
 
+</section>
+<section id="the-situation-that-calls-for-did" class="slide level3 smaller">
+<h3>The situation that calls for DiD</h3>
+<p>A discrete <strong>event</strong> at a known date — a law, a reform, a program — reaches some units (<strong>treated</strong>) but not others (<strong>control</strong>), and we observe <strong>both groups, before and after</strong>. That data situation is what DiD is built for.</p>
+<ul>
+<li><strong>Why plain FE is not enough.</strong> FE sweeps out confounders that stay <strong>fixed</strong> within a unit. The worry here is different: a confounder that <strong>moves over time</strong> — a macro shock, a secular trend — which demeaning leaves untouched.</li>
+<li><strong>The structure we exploit.</strong> That time-varying confounder is (plausibly) <strong>common</strong> to both groups, so the control’s before→after change is a ready-made estimate of <em>what would have happened anyway</em>.</li>
+<li><strong>Two differences, then.</strong> <em>Over time</em> removes the fixed group traits; <em>across groups</em> removes the common time shock — what survives is the effect of the event.</li>
+<li><strong>The checklist:</strong> a dated intervention · a treated and a control group · each observed <strong>before and after</strong>. Miss one and there is nothing to difference.</li>
+</ul>
 </section>
 <section id="two-groups-two-periods" class="slide level3 smaller">
 <h3>Two groups, two periods</h3>
@@ -582,41 +616,55 @@ Henrique Veras
 </figure>
 </div>
 </section>
-<section id="a-clean-application-duflo-2001" class="slide level3 smaller">
-<h3>A clean application: Duflo (2001)</h3>
-<p>Indonesia built 61,000 schools (1973–78), <strong>more intensively where more children were out of school</strong>. Children young enough to attend (aged 2–6 in 1974) were exposed; older children (12–17) were not. Two differences — region intensity × cohort — give a DiD with no regression.</p>
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><img data-src="../assets/panel-duflo-comparison.png" class="" style="width:52.0%" alt="A two-by-two table titled Intensity of the Building Program. Rows are the young cohort aged 2 to 6 and the older cohort aged 12 to 17; columns are High and Low intensity. Differences are 0.47 and 0.36; the difference-in-differences is 0.12 with standard error 0.089."></p>
-<figcaption>The older cohort is the <strong>control</strong> — same regions, too old to benefit — so its High−Low gap (0.36) is the counterfactual for the young cohort’s (0.47). DiD <span class="math inline">\(=0.47-0.36=0.12\)</span> extra years of schooling, from the program.</figcaption>
-</figure>
-</div>
+<section id="each-delta_k-is-itself-a-difference-in-differences" class="slide level3 smaller">
+<h3>Each <span class="math inline">\(\delta_k\)</span> is itself a difference-in-differences</h3>
+<p>Take the clean case — one treated group (adopts at <span class="math inline">\(t^{*}\)</span>), a never-treated control. Group-averaging the event-study regression collapses the unit effects to group constants: <span class="math display">\[\bar y_{C,t}=\bar\alpha_C+\gamma_t,\qquad \bar y_{T,t}=\bar\alpha_T+\gamma_t+\delta_{t-t^{*}}.\]</span> The treated<span class="math inline">\(-\)</span>control <strong>gap</strong> at time <span class="math inline">\(t\)</span> is <span class="math inline">\((\bar\alpha_T-\bar\alpha_C)+\delta_{t-t^{*}}\)</span>; at the base period <span class="math inline">\(t^{*}-1\)</span> (where <span class="math inline">\(\delta_{-1}=0\)</span>) it is just <span class="math inline">\(\bar\alpha_T-\bar\alpha_C\)</span>. Differencing the two gaps, the levels cancel: <span class="math display">\[\boxed{\ \delta_k=\big(\bar y_{T,\,t^{*}+k}-\bar y_{C,\,t^{*}+k}\big)-\big(\bar y_{T,\,t^{*}-1}-\bar y_{C,\,t^{*}-1}\big).\ }\]</span></p>
 <ul>
-<li><strong>The design, not a model, does the work</strong> — a transparent double difference, which a two-way FE regression then scales to all regions, cohorts and controls (the DiD coefficient <span class="math inline">\(\gamma\)</span> on <span class="math inline">\(P_j\times T_i\)</span>).</li>
+<li><strong>Each coefficient is a <span class="math inline">\(2\times2\)</span> DiD</strong> — event time <span class="math inline">\(k\)</span> against the normalised base <span class="math inline">\(-1\)</span> (a <em>normalization</em>: one event-time must be dropped; any <strong>pre-treatment</strong> period works, <span class="math inline">\(-1\)</span> by convention). The event study <em>is</em> the <span class="math inline">\(2\times2\)</span> design run once per horizon.</li>
+<li><strong>Pre-periods (<span class="math inline">\(k&lt;-1\)</span>) are placebo DiDs:</strong> under parallel trends they are <span class="math inline">\(\approx0\)</span>; a nonzero one means the gap was <em>already</em> moving — exactly the red flag the plot inspects.</li>
+<li><strong>Post-periods (<span class="math inline">\(k\ge0\)</span>) are the dynamic effects</strong> — the treatment DiD at each horizon. <em>(Clean two-group case; staggered adoption distorts the TWFE weights — Part VIII.)</em></li>
 </ul>
 </section>
-<section id="duflo-falsification-and-dynamics" class="slide level3 smaller">
-<h3>Duflo: falsification and dynamics</h3>
-<p>The transparent design makes its assumptions <strong>checkable</strong> — the two robustness moves every credible DiD now reports.</p>
-<div class="columns">
-<div class="column" style="width:50%;">
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><img data-src="../assets/panel-duflo-placebo.png" class="nostretch" style="width:100.0%" alt="A placebo difference-in-differences plot for cohorts that should show no effect; the estimated difference is near zero."></p>
-<figcaption>Placebo: a DiD on cohorts too old to benefit returns ≈0 — no spurious effect.</figcaption>
-</figure>
-</div>
-</div><div class="column" style="width:50%;">
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><img data-src="../assets/panel-duflo-cohort.png" class="nostretch" style="width:100.0%" alt="Program effect estimated separately per birth cohort; near zero for older cohorts and increasing for younger, exposed cohorts."></p>
-<figcaption>Effect by cohort: ≈0 for cohorts too old, rising for the exposed young cohorts — an event study in age.</figcaption>
-</figure>
-</div>
-</div></div>
+<section id="a-clean-application-card-krueger-1994" class="slide level3 smaller">
+<h3>A clean application: Card &amp; Krueger (1994)</h3>
+<p>In April 1992 <strong>New Jersey raised its minimum wage</strong> ($4.25→$5.05); neighbouring <strong>Pennsylvania did not</strong>. The same <strong>fast-food restaurants</strong> were surveyed before and after — treated (NJ) vs.&nbsp;control (PA), <strong>groups of establishments</strong>, not cohorts. Two differences give a DiD with no regression:</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">FTE employment / store</th>
+<th style="text-align: center;">Before</th>
+<th style="text-align: center;">After</th>
+<th style="text-align: center;">Change</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>New Jersey</strong> (treated)</td>
+<td style="text-align: center;">20.44</td>
+<td style="text-align: center;">21.03</td>
+<td style="text-align: center;"><strong><span class="math inline">\(+0.59\)</span></strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Pennsylvania</strong> (control)</td>
+<td style="text-align: center;">23.33</td>
+<td style="text-align: center;">21.17</td>
+<td style="text-align: center;"><strong><span class="math inline">\(-2.16\)</span></strong></td>
+</tr>
+</tbody>
+</table>
+<p><span class="math display">\[\hat\delta=\big(\underbrace{21.03-20.44}_{+0.59}\big)-\big(\underbrace{21.17-23.33}_{-2.16}\big)=+2.76.\]</span></p>
 <ul>
-<li><strong>Placebo (left):</strong> run the same DiD on groups you <em>know</em> were unaffected (older cohorts). A non-zero estimate would reveal a confound; here it is ≈0.</li>
-<li><strong>Effect per cohort (right):</strong> estimate <span class="math inline">\(\delta\)</span> separately by birth year — flat for the unexposed, rising for the exposed. It is the <strong>event study</strong> in cohort form, and it supports the identifying assumption. Result: +0.12–0.19 years of schooling, +2.6–5.4% wages per school per 1000 children.</li>
+<li><strong>PA is the counterfactual</strong> — its <span class="math inline">\(-2.16\)</span> is “what would have happened anyway” (a regional downturn); NJ net of it leaves <span class="math inline">\(\delta=+2.76\)</span>. The higher minimum wage did <strong>not</strong> cut employment — if anything it rose.</li>
+<li><strong>Levels differ, trends are what matter:</strong> PA stores start larger (<span class="math inline">\(23.33\)</span> vs <span class="math inline">\(20.44\)</span>); the DiD nets out that fixed gap. The <strong>design, not a model</strong>, delivers <span class="math inline">\(\delta\)</span>.</li>
+</ul>
+</section>
+<section id="card-krueger-reading-the-design" class="slide level3 smaller">
+<h3>Card &amp; Krueger: reading the design</h3>
+<p>The transparent double difference invites credibility checks — and exposes what two periods <em>cannot</em> do.</p>
+<ul>
+<li><strong>A within-NJ placebo.</strong> Inside New Jersey, stores already paying <strong>above</strong> the new minimum were barely bound (an internal <em>control</em>); the lowest-wage stores were fully bound (<em>treated</em>). The same DiD, run <strong>without Pennsylvania</strong>, reproduces the rise — so the effect is not a PA artefact.</li>
+<li><strong>What two periods cannot do.</strong> With a single before/after you <strong>cannot</strong> inspect pre-trends; identification rests on the PA comparison alone. Designs with many periods let you <em>plot</em> the pre-trend — the <strong>event study</strong> (two slides back) — the stronger check.</li>
+<li><strong>The takeaway:</strong> parallel trends is <strong>argued, never proved</strong>; a credible DiD reports a placebo and, where periods allow, an event study.</li>
 </ul>
 </section>
 <section id="threats-extensions-and-the-frontier" class="slide level3 smaller">
@@ -656,18 +704,9 @@ Henrique Veras
 <li><strong>The alarming consequence:</strong> every unit’s true effect can be <strong>positive</strong> and <span class="math inline">\(\hat\delta\)</span> can still come out <strong>zero or negative</strong>. The <em>sign itself</em> can mislead — TWFE is answering a different question than “the average effect”.</li>
 </ul>
 </section>
-<section id="the-modern-event-study" class="slide level3 smaller">
-<h3>The modern event study</h3>
-<p>The event study — one coefficient per period relative to adoption — is the right object (it shows <em>dynamics</em> and lets us <em>check pre-trends</em>). But under staggered timing the <strong>naive</strong> TWFE event study inherits the same contamination.</p>
-<ul>
-<li><strong>Why the naive version is not safe:</strong> its “controls” include already-treated units, so even the <strong>pre-period</strong> coefficients can be biased — a spurious pre-trend that is really contamination, or a real pre-trend masked.</li>
-<li><strong>Dynamics matter:</strong> effects usually <strong>build up</strong> after adoption; a single <span class="math inline">\(\delta\)</span> averages a growing path into one number, losing the story the event study tells.</li>
-<li><strong>Read it, but read the robust one.</strong> The fix is to estimate the dynamic path from <strong>clean comparisons only</strong> (never-treated or not-yet-treated controls) — which is exactly what the new estimators deliver.</li>
-</ul>
-</section>
 <section id="the-heterogeneity-robust-toolkit" class="slide level3 smaller">
 <h3>The heterogeneity-robust toolkit</h3>
-<p>A wave of estimators rebuilds DiD from <strong>clean comparisons</strong>, letting effects vary by group and over time. We <strong>name and place</strong> them — the formal development is <strong>Econometria II</strong>.</p>
+<p>A wave of estimators rebuilds DiD from <strong>clean comparisons</strong> (never-treated or not-yet-treated controls), letting effects vary by group and over time — fixing both the single-<span class="math inline">\(\delta\)</span> TWFE <strong>and</strong> its event study, whose naive version is contaminated even in the <strong>pre-periods</strong>.</p>
 <ul>
 <li><strong>Callaway &amp; Sant’Anna (2021):</strong> estimate <strong>group-time effects</strong> <span class="math inline">\(ATT(g,t)\)</span> (cohort <span class="math inline">\(g\)</span> adopting at date, outcome at <span class="math inline">\(t\)</span>) off clean controls, then <strong>aggregate</strong> with transparent, non-negative weights into an event study or a single number.</li>
 <li><strong>Sun &amp; Abraham (2021):</strong> an <strong>interaction-weighted</strong> event study — the safe version of the pre-trend plot, immune to the forbidden comparison.</li>
@@ -701,8 +740,8 @@ Henrique Veras
 <li><strong>Hansen</strong>, <em>Econometrics</em>, ch.&nbsp;17 (Panel Data).</li>
 <li><strong>Hausman</strong> (1978), “Specification Tests in Econometrics”, <em>Econometrica</em>.</li>
 <li><strong>Black, Devereux &amp; Salvanes</strong> (2007), “From the Cradle to the Labor Market? The Effect of Birth Weight”, <em>QJE</em>.</li>
-<li><strong>Duflo</strong> (2001), “Schooling and Labor Market Consequences of School Construction in Indonesia”, <em>AER</em>.</li>
-<li><em>Frontier (Econometria II):</em> Callaway &amp; Sant’Anna (2021); Sun &amp; Abraham (2021).</li>
+<li><strong>Card &amp; Krueger</strong> (1994), “Minimum Wages and Employment: A Case Study of the Fast-Food Industry”, <em>AER</em>.</li>
+<li><em>DiD moderno:</em> Goodman-Bacon (2021); Callaway &amp; Sant’Anna (2021); Sun &amp; Abraham (2021); Borusyak, Jaravel &amp; Spiess (2024).</li>
 </ul>
 
 
